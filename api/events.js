@@ -10,7 +10,7 @@ const ALLOWED_EVENTS = new Set([
   "premium_follow_up_offer_clicked","premium_path_selected","follow_up_direction_selected","follow_up_completed","follow_up_resumed","paid_follow_up_ready",
   "paywall_viewed","penny_wallet_opened","checkout_started","quest_started","quest_step_completed","quest_completed","streak_extended",
   "response_closed","return_to_well_clicked","response_meaning_opened","response_more_opened","coin_choices_toggled","coin_selected",
-  "install_prompt_clicked","install_prompt_result","friend_invited","legal_link_clicked"
+  "install_prompt_clicked","install_prompt_result","friend_invited","legal_link_clicked","share_invitation_shown","share_card_opened","echo_shared","echo_copied"
 ]);
 
 function safeProperties(value) {

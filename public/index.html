@@ -15,7 +15,7 @@
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
   <meta name="googlebot" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
   <meta name="google-site-verification" content="KwEGfy95f_I9gBehCcN_p7di46od8c_Q6RVu2uMQdUg" />
-  <meta name="description" content="Take a private 60-second Daily Echo: name what you need, drop a penny, hear a thoughtful reflection, and carry one useful thing into your day." />
+  <meta name="description" content="Make a wish online at a free virtual wishing well. Toss a digital penny, receive a private AI-assisted reflection, and keep your wishes in a personal journal." />
   <meta name="author" content="Throw a Penny" />
   <link rel="canonical" href="https://throwapenny.com/" />
   <link rel="sitemap" type="application/xml" href="https://throwapenny.com/sitemap.xml" />
@@ -43,8 +43,8 @@
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
-  <link rel="stylesheet" href="/styles.css?v=1.8.0" />
-  <title>Throw a Penny | A Private Daily Reflection</title>
+  <link rel="stylesheet" href="/styles.css?v=1.8.0-growth1" />
+  <title>Throw a Penny | A Digital Wishing Well — Make a Wish Online</title>
 
   <script type="application/ld+json">
   {
@@ -311,11 +311,22 @@
           </section>
           <div class="response-actions compact-actions">
             <button class="quiet-action" id="sealButton">Seal for later</button>
-            <button class="quiet-action" id="shareButton">Share the echo</button>
+            
           </div>
+          <section class="quiet-invitation" id="shareInvitation" hidden aria-label="Optional invitation">
+            <p>If this meant something to you, you can pass a little of it on.</p>
+            <div class="response-more-actions"><button type="button" class="text-button" id="shareInvitationButton">Share the echo</button><button type="button" class="text-button" id="shareInvitationDismiss">Not now</button></div>
+          </section>
+          <section class="quiet-invitation" id="revisitOutcome" hidden>
+            <p>Looking back, how does this wish feel now?</p>
+            <div class="response-more-actions"><button type="button" class="text-button" data-outcome="changed">Things changed</button><button type="button" class="text-button" data-outcome="working">Still working on it</button><button type="button" class="text-button" data-outcome="released">I've moved on</button></div>
+            <p id="revisitOutcomeSaved" hidden aria-live="polite"></p>
+            <small>Optional. Saved on this browser, never shared.</small>
+          </section>
           <details class="response-more" id="responseMore">
             <summary>More from the well</summary>
             <div class="response-more-actions">
+              <button class="text-button" id="shareButton">Share the echo</button>
               <button class="text-button" id="giftFromResponseButton">Send someone a penny</button>
               <button class="text-button" id="newWishButton">Start a new wish</button>
             </div>
@@ -328,6 +339,10 @@
         </button>
         <footer class="legal-links">
           <span>Reflection, not prediction.</span>
+          <a href="/daily-reflection.html">Daily reflection</a>
+          <a href="/wish-journal.html">Wish journal</a>
+          <a href="/wishing-well-meaning.html">Wishing well traditions</a>
+          <a href="/letting-go.html">Letting go</a>
           <a href="/privacy.html">Privacy</a>
           <a href="/terms.html">Terms</a>
         </footer>
@@ -525,6 +540,6 @@
     });
   </script>
   <script defer src="/_vercel/insights/script.js"></script>
-  <script type="module" src="/app.js?v=1.8.0"></script>
+  <script type="module" src="/app.js?v=1.8.0-growth1"></script>
 </body>
 </html>

@@ -1298,7 +1298,7 @@ function showResponse(record) {
   elements.appShell.classList.toggle("crisis-mode", record.response.safety === "crisis");
   elements.sealButton.hidden = Boolean(record.isMonthly) || safetyResponse;
   elements.shareButton.hidden = safetyResponse;
-  elements.shareButton.parentElement.hidden = safetyResponse;
+  elements.sealButton.parentElement.hidden = safetyResponse || Boolean(record.isMonthly);
   elements.responseMore.hidden = safetyResponse;
 
   const canUseFreeFollowUp = freeFollowUpAvailable(record);
@@ -1326,6 +1326,22 @@ function showResponse(record) {
   }
 
   const echoComplete = Boolean(record.echoCompletedAt);
+  const invitation = $("#shareInvitation");
+  // A single inline invitation per browser well, only after an explicitly helpful completed reflection.
+  // Sharing remains available on demand in More from the well.
+  if (!safetyResponse && !record.isMonthly && !isFollowUp && echoComplete && record.feedback === "very" && !state.settings.shareInvitationSeenAt) {
+    state.settings.shareInvitationSeenAt = new Date().toISOString();
+    runtime.invitationRecordId = record.id;
+    trackEvent("share_invitation_shown", { placement: "completed_echo" });
+    saveState();
+  }
+  invitation.hidden = safetyResponse || Boolean(record.isMonthly) || runtime.invitationRecordId !== record.id;
+  const revisit = $("#revisitOutcome");
+  revisit.hidden = safetyResponse || Boolean(record.isMonthly) || isFollowUp || !isUnlocked(record) || Date.now() - new Date(record.createdAt).getTime() < 7 * 86400000;
+  const outcomeLabels = { changed: "Things changed", working: "Still working on it", released: "I've moved on" };
+  const saved = $("#revisitOutcomeSaved");
+  saved.hidden = !Object.hasOwn(outcomeLabels, record.revisitOutcome || "");
+  saved.textContent = saved.hidden ? "" : "Saved: " + outcomeLabels[record.revisitOutcome];
   if (elements.carryActions) elements.carryActions.hidden = Boolean(record.isMonthly) || safetyResponse || echoComplete;
   if (elements.carryCompleteText) {
     elements.carryCompleteText.hidden = !echoComplete;
@@ -1569,7 +1585,7 @@ function renderShareCard(record) {
   ctx.fillText("Throw a Penny", width / 2, 1300);
   ctx.fillStyle = "#99aa9f";
   ctx.font = "19px Arial";
-  ctx.fillText(isMoon ? "A moon penny. A longer look beneath the surface." : isCopper ? "A copper penny. A deeper personal echo." : "Throw in a penny. Hear what the water has to say.", width / 2, 1330);
+  ctx.fillText("throwapenny.com  ·  A private daily reflection", width / 2, 1330);
 }
 
 async function canvasBlob() {
@@ -1577,7 +1593,7 @@ async function canvasBlob() {
 }
 
 function openShare() {
-  if (!runtime.currentRecord) return;
+  if (!runtime.currentRecord || runtime.currentRecord.response?.safety) return;
   trackEvent("share_card_opened", { coin: runtime.currentRecord.coinSource });
   renderShareCard(runtime.currentRecord);
   openOverlay(elements.shareModal);
@@ -1599,7 +1615,7 @@ async function shareCard() {
   const shareData = {
     title: SHARE_NAME,
     text: `The well told me: “${runtime.currentRecord.response.shareLine}”`,
-    url: location.origin,
+    url: `${location.origin}/?utm_source=echo_share&utm_medium=referral`,
     ...(file ? { files: [file] } : {})
   };
   try {
@@ -1626,7 +1642,7 @@ async function shareCard() {
 
 async function copyShareWords() {
   if (!runtime.currentRecord) return;
-  const text = `The well told me: “${runtime.currentRecord.response.shareLine}”\n\n${location.origin}`;
+  const text = `The well told me: “${runtime.currentRecord.response.shareLine}”\n\n${location.origin}/?utm_source=echo_share&utm_medium=referral`;
   try {
     await navigator.clipboard.writeText(text);
     trackEvent("echo_copied", { coin: runtime.currentRecord.coinSource, theme: runtime.currentRecord.response.theme });
@@ -1679,7 +1695,7 @@ async function createMonthlyReflection() {
 
 
 async function shareGiftPenny() {
-  const url = location.origin;
+  const url = `${location.origin}/?utm_source=penny_invite&utm_medium=referral`;
   const share = {
     title: SHARE_NAME,
     text: "I found a little wishing well. Your first penny is waiting.",
@@ -2437,6 +2453,27 @@ function bindEvents() {
     resetExperience();
   });
   elements.sealButton.addEventListener("click", openSealModal);
+  function closeShareInvitation() {
+    runtime.invitationRecordId = null;
+    $("#shareInvitation").hidden = true;
+  }
+  $("#shareInvitationButton").addEventListener("click", () => {
+    closeShareInvitation();
+    openShare();
+  });
+  $("#shareInvitationDismiss").addEventListener("click", closeShareInvitation);
+  for (const button of $("[data-outcome]")) {
+    button.addEventListener("click", () => {
+      const record = runtime.currentRecord;
+      if (!record || record.response?.safety || record.isMonthly || !isUnlocked(record)) return;
+      if (!["changed", "working", "released"].includes(button.dataset.outcome)) return;
+      record.revisitOutcome = button.dataset.outcome;
+      record.revisitedAt = record.revisitedAt || new Date().toISOString();
+      saveState();
+      showResponse(record);
+      updateUI();
+    });
+  }
   elements.shareButton.addEventListener("click", openShare);
   elements.journalButton.addEventListener("click", openJournal);
   elements.pennyButton.addEventListener("click", () => {
@@ -2533,7 +2570,9 @@ async function init() {
   elements.readyButton.disabled = true;
   updateUI();
   registerPWA();
-  trackEvent("session_started", { returning: state.wishes.length > 0, version: CLIENT_VERSION });
+  const sourceParam = new URLSearchParams(location.search).get("utm_source");
+  const source = ["echo_share","penny_invite","pinterest","instagram","facebook","tiktok","youtube","reddit"].includes(sourceParam) ? sourceParam : "unattributed";
+  trackEvent("session_started", { returning: state.wishes.length > 0, version: CLIENT_VERSION, source });
   trackEvent("composer_viewed", { placement: "home", goal: state.habit?.goal || "clarity" });
 
   // Capture the browser wallet before cloud sync. A successful webhook can update
