@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import vm from "node:vm";
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -59,10 +60,31 @@ async function syntaxCheck() {
   return files.length;
 }
 
+function checkEventBinding(app, index) {
+  // Run the real startup binding without launching the network or animation code.
+  const outcomes = Array.from(index.matchAll(/data-outcome="/g), () => ({
+    clicks: 0,
+    addEventListener(type) { if (type === "click") this.clicks++; }
+  }));
+  assert.equal(outcomes.length, 3);
+  const element = { addEventListener() {}, style: {}, classList: {}, dataset: {} };
+  const document = {
+    querySelector: selector => selector === "[data-outcome]" ? outcomes[0] : element,
+    querySelectorAll: selector => selector === "[data-outcome]" ? outcomes : [],
+    addEventListener() {}
+  };
+  vm.runInNewContext(app.replace(/\ninit\(\);\s*$/, "\nbindEvents();"), {
+    document, window: { addEventListener() {} }, navigator: {}, crypto,
+    URLSearchParams, location: { search: "" }
+  }, { filename: "public/app.js", timeout: 2000 });
+  for (const button of outcomes) assert.equal(button.clicks, 1);
+}
+
 async function staticAudit() {
   const index = await read("public/index.html");
   const admin = await read("public/admin.html");
   const app = await read("public/app.js");
+  checkEventBinding(app, index);
   const adminJs = await read("public/admin.js");
   const ids = html => [...html.matchAll(/\sid=["']([^"']+)["']/g)].map(match => match[1]);
   for (const [label, html] of [["index", index], ["admin", admin]]) {

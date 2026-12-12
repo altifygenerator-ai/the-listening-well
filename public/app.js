@@ -2462,7 +2462,7 @@ function bindEvents() {
     openShare();
   });
   $("#shareInvitationDismiss").addEventListener("click", closeShareInvitation);
-  for (const button of $("[data-outcome]")) {
+  for (const button of $$("[data-outcome]")) {
     button.addEventListener("click", () => {
       const record = runtime.currentRecord;
       if (!record || record.response?.safety || record.isMonthly || !isUnlocked(record)) return;

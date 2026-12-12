@@ -1,5 +1,5 @@
-const CACHE = "listening-well-v15";
-const APP_SHELL = ["/", "/styles.css?v=1.8.0-growth1", "/app.js?v=1.8.0-growth1", "/manifest.webmanifest", "/icon.svg"];
+const CACHE = "listening-well-v16";
+const APP_SHELL = ["/", "/styles.css?v=1.8.0-growth1", "/app.js?v=1.8.0-growth2", "/manifest.webmanifest", "/icon.svg"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
